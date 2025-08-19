@@ -1,39 +1,38 @@
+
+
 # OpenAI Realtime Console
 
-This is an example application showing how to use the [OpenAI Realtime API](https://platform.openai.com/docs/guides/realtime) with [WebRTC](https://platform.openai.com/docs/guides/realtime-webrtc).
+The **OpenAI Realtime Console** is a demo application that shows how to connect to the [OpenAI Realtime API](https://platform.openai.com/docs/guides/realtime) using **WebRTC**. It provides a simple interface where you can send audio, text, and events to the API in real time, while receiving structured responses back from the model.
 
-## Installation and usage
+## How it works
 
-Before you begin, you'll need an OpenAI API key - [create one in the dashboard here](https://platform.openai.com/settings/api-keys). Create a `.env` file from the example file and set your API key in there:
+1. **WebRTC Connection**
 
-```bash
-cp .env.example .env
-```
+   * The console establishes a secure peer-to-peer WebRTC connection between your browser and the OpenAI Realtime API.
+   * Media streams (microphone, audio output) and data channels (structured events, JSON messages) are transmitted over this connection.
 
-Running this application locally requires [Node.js](https://nodejs.org/) to be installed. Install dependencies for the application with:
+2. **Realtime API Events**
 
-```bash
-npm install
-```
+   * All interaction happens through events.
+   * For example:
 
-Start the application server with:
+     * Sending microphone input → `input_audio_buffer.append`
+     * Receiving model-generated speech → `response.audio.delta`
+     * Updating the UI → `response.output_text.delta`
 
-```bash
-npm run dev
-```
+3. **Function Calling**
 
-This should start the console application on [http://localhost:3000](http://localhost:3000).
+   * The client can register functions that the model is allowed to call.
+   * When the model determines a function is needed, it emits an event describing the call.
+   * The client executes the function locally and returns results back to the model via events.
 
-This application is a minimal template that uses [express](https://expressjs.com/) to serve the React frontend contained in the [`/client`](./client) folder. The server is configured to use [vite](https://vitejs.dev/) to build the React frontend.
+4. **Logging & Debugging**
 
-This application shows how to send and receive Realtime API events over the WebRTC data channel and configure client-side function calling. You can also view the JSON payloads for client and server events using the logging panel in the UI.
+   * A live event log panel shows all client and server events in raw JSON.
+   * This helps developers understand exactly what’s being exchanged over the data channel.
 
-For a more comprehensive example, see the [OpenAI Realtime Agents](https://github.com/openai/openai-realtime-agents) demo built with Next.js, using an agentic architecture inspired by [OpenAI Swarm](https://github.com/openai/swarm).
+5. **Frontend and Backend**
 
-## Previous WebSockets version
-
-The previous version of this application that used WebSockets on the client (not recommended in browsers) [can be found here](https://github.com/openai/openai-realtime-console/tree/websockets).
-
-## License
-
-MIT
+   * The UI is built with **React** (bundled with Vite).
+   * The backend is a minimal **Express** server that handles authentication and serves the client app.
+   * Once connected, most interaction flows directly between the browser and the Realtime API over WebRTC.
